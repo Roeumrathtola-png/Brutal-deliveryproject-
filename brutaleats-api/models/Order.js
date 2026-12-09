@@ -1,6 +1,6 @@
 // TODO: write the schema and model for Order (and the embedded OrderItem).
 // See Part 2 (Data models) on the assignment page.
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const orderSchema = new mongoose.Schema({
  
@@ -39,4 +39,4 @@ const orderSchema = new mongoose.Schema({
     required: true,
   },
 });
-module.exports = mongoose.model('Order', orderSchema);
+export const Order = mongoose.model('Order', orderSchema);

@@ -1,6 +1,6 @@
 // TODO: write the schema and model for Restaurant.
 // See Part 2 (Data models) on the assignment page.
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const restaurantSchema = new mongoose.Schema({
   
@@ -31,4 +31,4 @@ const restaurantSchema = new mongoose.Schema({
     default: true,
   },
 });
-module.exports = mongoose.model('Restaurant', restaurantSchema);
+export const Restaurant = mongoose.model('Restaurant', restaurantSchema);

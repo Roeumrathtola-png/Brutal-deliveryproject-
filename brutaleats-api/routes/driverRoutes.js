@@ -12,9 +12,9 @@ const router = express.Router();
 
 // Define routes for driver endpoints
 router.get('/', getAllDrivers);//http://localhost:3000/api/drivers
-router.get('/:id', getDriverById);
-router.post('/', createDriver);
-router.put('/:id', updateDriverById);
-router.delete('/:id', deleteDriverById);
+router.get('/:id', getDriverById);//http://localhost:3000/api/drivers/:id
+router.post('/', createDriver);//http://localhost:3000/api/drivers
+router.put('/:id', updateDriverById);//http://localhost:3000/api/drivers/:id
+router.delete('/:id', deleteDriverById);//http://localhost:3000/api/drivers/:id
 
 export default router;

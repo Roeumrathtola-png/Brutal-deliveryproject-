@@ -1,9 +1,8 @@
 // TODO: write the schema and model for MenuItem.
 // See Part 2 (Data models) on the assignment page.
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const menuItemSchema = new mongoose.Schema({
- 
   name: {
     type: String,
     required: true,
@@ -27,4 +26,4 @@ const menuItemSchema = new mongoose.Schema({
   },
 });
 
-module.exports = mongoose.model('MenuItem', menuItemSchema);
+export const MenuItem = mongoose.model('MenuItem', menuItemSchema);

@@ -1,4 +1,4 @@
-const mongoose = require('mongoose'); 
+import mongoose from 'mongoose';
 
 const orderItemSchema = new mongoose.Schema({
   menuItem: {
@@ -18,4 +18,4 @@ const orderItemSchema = new mongoose.Schema({
   },
 });
 
-module.exports = mongoose.model('OrderItem', orderItemSchema);
+export const OrderItem = mongoose.model('OrderItem', orderItemSchema);

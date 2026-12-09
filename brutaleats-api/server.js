@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import router from './routes/driverRoutes.js'; // Import the router from driverRoutes.js
+import menuItemRouter from './routes/menuItemRoutes.js'; // Import the router from menuItemRoutes.js
 
 const PORT = process.env.PORT || 3000;
 const app = express();
@@ -17,6 +18,7 @@ app.get('/api/health', (req, res) => {
   res.json({ success: true, data: 'API is running' });
 });
 app.use('/api/drivers', router); // Use the driver router for /api/drivers endpoints
+app.use('/api/menu-items', menuItemRouter); // Use the menu item router for /api/menu-items endpoints
 
 // TODO: import your routers from ./routes and use them here
 // TODO: add the "Route not found" handler

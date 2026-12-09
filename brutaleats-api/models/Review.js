@@ -1,6 +1,6 @@
 // TODO: write the schema and model for Review.
 // See Part 2 (Data models) on the assignment page.
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const reviewSchema = new mongoose.Schema({
   customerName: {
@@ -23,4 +23,4 @@ const reviewSchema = new mongoose.Schema({
     required: true,
   },
 });
-module.exports = mongoose.model('Review', reviewSchema);
+export const Review = mongoose.model('Review', reviewSchema);
