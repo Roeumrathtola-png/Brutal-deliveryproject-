@@ -4,13 +4,16 @@ import cors from 'cors';
 import mongoose from 'mongoose';
 import router from './routes/driverRoutes.js'; // Import the router from driverRoutes.js
 import menuItemRouter from './routes/menuItemRoutes.js'; // Import the router from menuItemRoutes.js
-
+import orderRouter from './routes/orderRoutes.js'; // Import the router from orderRoutes.js
+import restaurantRouter from './routes/restaurantRoutes.js'; // Import the router from restaurantRoutes.js
+import reviewRouter from './routes/reviewRoutes.js'; // Import the router from reviewRoutes.js
 const PORT = process.env.PORT || 3000;
 const app = express();
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+
 // TODO: add your logger middleware
 
 // Test route
@@ -19,6 +22,9 @@ app.get('/api/health', (req, res) => {
 });
 app.use('/api/drivers', router); // Use the driver router for /api/drivers endpoints
 app.use('/api/menu-items', menuItemRouter); // Use the menu item router for /api/menu-items endpoints
+app.use('/api/orders', orderRouter); // Use the order router for /api/orders endpoints
+app.use('/api/restaurants', restaurantRouter); // Use the restaurant router for /api/restaurants endpoints
+app.use('/api/reviews', reviewRouter); // Use the review router for /api/reviews endpoints
 
 // TODO: import your routers from ./routes and use them here
 // TODO: add the "Route not found" handler
