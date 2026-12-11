@@ -118,13 +118,24 @@ export const createMenuItem = async (req, res) => {
 };
 
 // Controller function to update a menu item by ID
+
 export const updateMenuItemById = async (req, res) => {
   try {
+    const missingResponse = checkRequiredFields(req, res, [
+      'name',
+      'description',
+      'price',
+      'restaurant',
+    ]);
+    if (missingResponse) {
+      return; // If required fields are missing, the response has already been sent
+    }
     const updatedMenuItem = await MenuItem.findByIdAndUpdate(
       req.params.id,
       req.body,
       { new: true },
     );
+
     if (!updatedMenuItem) {
       return res.status(404).json(NOT_FOUND);
     }
@@ -144,9 +155,7 @@ export const deleteMenuItemById = async (req, res) => {
   try {
     const deletedMenuItem = await MenuItem.findByIdAndDelete(req.params.id);
     if (!deletedMenuItem) {
-      return res
-        .status(404)
-        .json({ success: false, message: 'Menu item not found' });
+      return res.status(404).json({ success: false, message: 'invalid ID ' });
     }
     res.status(200).json({
       success: true,
@@ -154,8 +163,6 @@ export const deleteMenuItemById = async (req, res) => {
       menuItem: deletedMenuItem,
     });
   } catch (error) {
-    res
-      .status(500)
-      .json({ success: false, message: 'Error deleting menu item', error });
+    res.status(500).json({ success: false, message: 'item not found' });
   }
 };
