@@ -1,5 +1,6 @@
 // TODO: write the controller functions. See Part 5, endpoints 6-10.
 import { MenuItem } from '../models/MenuItem.js';
+import { checkRequiredFields } from '../utils/helper.js';
 const NOT_FOUND = { message: 'Menu item not found' };
 
 // Controller function to get all menu items
@@ -9,7 +10,6 @@ export const getAllMenuItems = async (req, res) => {
     // Extract query parameters for pagination, sorting, and searching
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
-    const skip = (page - 1) * limit;
 
     // Validate page and limit
     if (page < 1) {
@@ -36,22 +36,21 @@ export const getAllMenuItems = async (req, res) => {
       ? { name: { $regex: escapedSearch, $options: 'i' } }
       : {};
 
-    const total = await MenuItem.countDocuments(query);
-    const menuItems = await MenuItem.find(query)
-      .skip(skip)
-      .limit(limit)
-      .sort({ [sortBy]: sortOrder });
+    const result = await MenuItem.paginate(query, {
+      page,
+      limit,
+      sort: { [sortBy]: sortOrder },
+      lean: true,
+      customLabels: {
+        docs: 'menuItems',
+        totalDocs: 'total',
+        meta: 'pagination',
+      },
+    });
 
     res.status(200).json({
       success: true,
-      menuItems,
-      pagination: {
-        page,
-        limit,
-        total,
-        hasNextPage: total > page * limit,
-        hasPrevPage: page > 1,
-      },
+      ...result,
     });
   } catch (error) {
     res.status(400).json({
@@ -146,7 +145,7 @@ export const updateMenuItemById = async (req, res) => {
   } catch (error) {
     res
       .status(500)
-      .json({ success: false, message: 'Error updating menu item', error });
+      .json({ success: false, message: 'Error updating menu item' });
   }
 };
 

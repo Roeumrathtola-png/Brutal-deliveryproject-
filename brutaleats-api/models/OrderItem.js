@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import mongoosePaginate from 'mongoose-paginate-v2';
 
 const orderItemSchema = new mongoose.Schema({
   menuItem: {
@@ -17,5 +18,7 @@ const orderItemSchema = new mongoose.Schema({
     min: 0,
   },
 });
+
+orderItemSchema.plugin(mongoosePaginate);
 
 export const OrderItem = mongoose.model('OrderItem', orderItemSchema);

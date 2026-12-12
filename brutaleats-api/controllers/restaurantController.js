@@ -9,7 +9,6 @@ export const getAllRestaurants = async (req, res) => {
     // Extract query parameters for pagination, sorting, and searching
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
-    const skip = (page - 1) * limit;
 
     // Validate page and limit
     if (page < 1) {
@@ -38,22 +37,21 @@ export const getAllRestaurants = async (req, res) => {
       ? { name: { $regex: escapedSearch, $options: 'i' } }
       : {};
 
-    // Fetch restaurants with pagination, sorting, and searching
-    const restaurants = await Restaurant.find(query)
-      .sort({ [sortBy]: sortOrder })
-      .skip(skip)
-      .limit(limit);
-
-    // Get the total count of restaurants for pagination info
-    const totalCount = await Restaurant.countDocuments(query);
+    // Fetch one page of restaurants, sorted; the plugin also returns the total count
+    const result = await Restaurant.paginate(query, {
+      page,
+      limit,
+      sort: { [sortBy]: sortOrder },
+      lean: true,
+      customLabels: {
+        docs: 'restaurants',
+        totalDocs: 'totalCount',
+      },
+    });
 
     res.status(200).json({
       success: true,
-      page,
-      limit,
-      totalCount,
-      totalPages: Math.ceil(totalCount / limit), // Calculate total pages
-      restaurants,
+      ...result,
     });
   } catch (error) {
     res.status(500).json({

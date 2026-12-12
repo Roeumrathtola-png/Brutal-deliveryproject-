@@ -5,8 +5,37 @@ const NOT_FOUND = { message: 'Driver not found' };
 // Controller function to get all drivers
 export const getAllDrivers = async (req, res) => {
   try {
-    const drivers = await Driver.find();
-    res.status(200).json({ drivers });
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+
+    if (page < 1) {
+      return res.status(400).json({
+        success: false,
+        message: 'Page must be greater than 0',
+      });
+    }
+    if (limit < 1 || limit > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Limit must be between 1 and 100',
+      });
+    }
+
+    const result = await Driver.paginate({}, {
+      page,
+      limit,
+      sort: { _id: -1 },
+      lean: true,
+      customLabels: {
+        docs: 'drivers',
+        meta: 'pagination',
+      },
+    });
+
+    res.status(200).json({
+      success: true,
+      ...result,
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

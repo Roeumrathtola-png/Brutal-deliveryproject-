@@ -7,6 +7,7 @@ import menuItemRouter from './routes/menuItemRoutes.js'; // Import the router fr
 import orderRouter from './routes/orderRoutes.js'; // Import the router from orderRoutes.js
 import restaurantRouter from './routes/restaurantRoutes.js'; // Import the router from restaurantRoutes.js
 import reviewRouter from './routes/reviewRoutes.js'; // Import the router from reviewRoutes.js
+import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 const PORT = process.env.PORT || 3000;
 const app = express();
 
@@ -26,9 +27,11 @@ app.use('/api/orders', orderRouter); // Use the order router for /api/orders end
 app.use('/api/restaurants', restaurantRouter); // Use the restaurant router for /api/restaurants endpoints
 app.use('/api/reviews', reviewRouter); // Use the review router for /api/reviews endpoints
 
-// TODO: import your routers from ./routes and use them here
-// TODO: add the "Route not found" handler
-// TODO: add your error handler (it must be last)
+// Route not found handler (after all routes)
+app.use(notFoundHandler);
+
+// Error handler (must be last)
+app.use(errorHandler);
 
 // Connect to MongoDB, then start the server
 try {
