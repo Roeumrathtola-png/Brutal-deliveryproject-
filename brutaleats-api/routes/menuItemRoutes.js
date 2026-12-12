@@ -14,7 +14,7 @@ const menuItemRouter = express.Router();
 menuItemRouter.get('/', getAllMenuItems); //http://localhost:3000/api/menu-items
 menuItemRouter.get('/:id', getMenuItemById); //http://localhost:3000/api/menu-items/:id
 menuItemRouter.post('/', createMenuItem); //http://localhost:3000/api/menu-items
-menuItemRouter.put('/:id', updateMenuItemById); //http://localhost:3000/api/menu-items/:id
+menuItemRouter.patch('/:id', updateMenuItemById); //http://localhost:3000/api/menu-items/:id
 menuItemRouter.delete('/:id', deleteMenuItemById); //http://localhost:3000/api/menu-items/:id
 
 export default menuItemRouter;
