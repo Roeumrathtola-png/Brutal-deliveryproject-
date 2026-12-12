@@ -7,6 +7,11 @@ const orderItemSchema = new mongoose.Schema({
     ref: 'MenuItem',
     required: true,
   },
+  // Copied from the menu item by the server
+  name: {
+    type: String,
+    required: true,
+  },
   quantity: {
     type: Number,
     required: true,

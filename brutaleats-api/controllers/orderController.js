@@ -1,9 +1,12 @@
 // TODO: write the controller functions. See Part 6, endpoints 11-15.
 
 import { Order } from '../models/Order.js';
+import { Restaurant } from '../models/Restaurant.js';
+import { MenuItem } from '../models/MenuItem.js';
 import {
   sendError,
   sendDbError,
+  findEmptyFields,
   isValidId,
   parsePagination,
 } from '../utils/helper.js';
@@ -52,8 +55,90 @@ export const getOrderById = async (req, res) => {
 
 // Controller function to create a new order
 export const createOrder = async (req, res) => {
+  // Validate BEFORE saving so bad data never reaches the database
+  const requiredFields = [
+    'customerName',
+    'customerPhone',
+    'restaurant',
+    'items',
+  ];
+  const missingFields = findEmptyFields(req.body, requiredFields);
+  if (missingFields.length > 0) {
+    return sendError(
+      res,
+      400,
+      `Missing required fields: ${missingFields.join(', ')}`,
+    );
+  }
+
+  const { restaurant, items } = req.body;// check  
+  if (
+    !Array.isArray(items) ||
+    items.length === 0 ||
+    items.some((item) => !item || typeof item !== 'object')
+  ) {
+    return sendError(res, 400, 'Items must be a non-empty list of menu items');
+  }
+
+  // quantity must be a whole number, 1 or more (0, -1 and 1.5 are rejected)
+  const badQuantity = items.some(
+    (item) => !Number.isInteger(item.quantity) || item.quantity < 1,
+  );
+  if (badQuantity) {
+    return sendError(res, 400, 'Quantity must be a whole number, 1 or more');
+  }
+
   try {
-    const savedOrder = await new Order(req.body).save();
+    const restaurantDoc = await Restaurant.findById(restaurant);
+    if (!restaurantDoc) return sendError(res, 400, 'Restaurant not found');
+    if (!restaurantDoc.isOpen) {
+      return sendError(res, 400, 'Restaurant is closed');
+    }
+
+    // Prices and names come from the menu, never from the client
+    const menuItems = await Promise.all(
+      items.map((item) => MenuItem.findById(item.menuItem)),
+    );
+    const unavailableIndex = menuItems.findIndex(
+      (menuItem) =>
+        !menuItem ||
+        !menuItem.available ||
+        menuItem.restaurant.toString() !== restaurant,
+    );
+    if (unavailableIndex !== -1) {
+      return sendError(
+        res,
+        400,
+        `Menu item is not available from this restaurant: ${items[unavailableIndex].menuItem}`,
+      );
+    }
+
+    const orderItems = items.map((item, index) => ({
+      menuItem: item.menuItem,
+      name: menuItems[index].name,
+      quantity: item.quantity,
+      price: menuItems[index].price,
+    }));
+
+    // Round to cents to avoid floating-point noise such as 9.600000000000001
+    const total =
+      Math.round(
+        orderItems.reduce(
+          (sum, item) => sum + item.price * item.quantity,
+          0,
+        ) * 100,
+      ) / 100;
+
+    // Pick the fields explicitly so the client cannot set total, status or driver.
+    // A new order is always pending; a driver is given only by endpoint 25.
+    const savedOrder = await new Order({
+      customerName: req.body.customerName,
+      customerPhone: req.body.customerPhone,
+      restaurant,
+      items: orderItems,
+      total,
+      status: 'pending',
+    }).save();
     res.status(201).json({ order: savedOrder });
   } catch (error) {
     sendDbError(res, error, 'Error creating order');
@@ -65,6 +150,26 @@ export const updateOrderById = async (req, res) => {
   if (!isValidId(req.params.id)) return sendError(res, 400, 'Invalid ID');
 
   try {
+    const updates = req.body || {};
+
+    if (Object.keys(updates).length === 0) {
+      return sendError(
+        res,
+        400,
+        'Request body must contain at least one field to update',
+      );
+    }
+
+    // Every field sent must have a value: null, undefined, "" or whitespace-only is rejected
+    const emptyFields = findEmptyFields(updates);
+    if (emptyFields.length > 0) {
+      return sendError(
+        res,
+        400,
+        `Fields must not be empty: ${emptyFields.join(', ')}`,
+      );
+    }
+
     const updatedOrder = await Order.findByIdAndUpdate(
       req.params.id,
       req.body,

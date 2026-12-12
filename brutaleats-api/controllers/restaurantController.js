@@ -65,7 +65,7 @@ export const createRestaurant = async (req, res) => {
 
 // Controller function to update a restaurant by ID
 // Required in body: name, address, phone, category
-// Optional in body: rating, isopen
+// Optional in body: rating, isOpen
 export const updateRestaurantById = async (req, res) => {
   if (!isValidId(req.params.id)) return sendError(res, 400, 'Invalid ID');
 
@@ -82,10 +82,10 @@ export const updateRestaurantById = async (req, res) => {
     }
 
     // 2. Build the update from whitelisted fields only
-    const { name, address, phone, category, rating, isopen } = req.body;
+    const { name, address, phone, category, rating, isOpen } = req.body;
     const updates = { name, address, phone, category };
     if (rating !== undefined) updates.rating = rating;
-    if (isopen !== undefined) updates.isopen = isopen;
+    if (isOpen !== undefined) updates.isOpen = isOpen;
 
     // 3. Update; runValidators applies the schema rules (e.g. rating 0-5)
     const updatedRestaurant = await Restaurant.findByIdAndUpdate(

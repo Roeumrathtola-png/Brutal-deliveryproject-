@@ -27,7 +27,7 @@ const restaurantSchema = new mongoose.Schema(
       max: 5,
       default: 0,
     },
-    isopen: {
+    isOpen: {
       type: Boolean,
       default: true,
     },
