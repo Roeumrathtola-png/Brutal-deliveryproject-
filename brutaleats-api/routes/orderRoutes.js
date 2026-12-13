@@ -6,6 +6,7 @@ import {
   createOrder,
   updateOrderById,
   deleteOrderById,
+  assignDriverToOrder,
 } from '../controllers/orderController.js';
 
 const orderRouter = express.Router();
@@ -16,5 +17,6 @@ orderRouter.get('/:id', getOrderById); //http://localhost:3000/api/orders/:id
 orderRouter.post('/', createOrder); //http://localhost:3000/api/orders
 orderRouter.put('/:id', updateOrderById); //http://localhost:3000/api/orders/:id
 orderRouter.delete('/:id', deleteOrderById); //http://localhost:3000/api/orders/:id
+orderRouter.patch('/:id/driver', assignDriverToOrder); //http://localhost:3000/api/orders/:id/driver
 
 export default orderRouter;

@@ -25,7 +25,7 @@ app.use('/api/drivers', router); // Use the driver router for /api/drivers endpo
 app.use('/api/menu-items', menuItemRouter); // Use the menu item router for /api/menu-items endpoints
 app.use('/api/orders', orderRouter); // Use the order router for /api/orders endpoints
 app.use('/api/restaurants', restaurantRouter); // Use the restaurant router for /api/restaurants endpoints
-app.use('/api/reviews', reviewRouter); // Use the review router for /api/reviews endpoints
+app.use('/api/restaurants', reviewRouter); // Use the review router for /api/reviews endpoints
 
 // Route not found handler (after all routes)
 app.use(notFoundHandler);

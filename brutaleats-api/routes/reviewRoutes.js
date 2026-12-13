@@ -11,9 +11,9 @@ import {
 const reviewRouter = express.Router();
 
 // Define routes for review endpoints
-reviewRouter.get('/', getAllReviews); //http://localhost:3000/api/reviews
+reviewRouter.get('/:restaurantID/reviews', getAllReviews); //http://localhost:3000/api/
 reviewRouter.get('/:id', getReviewById); //http://localhost:3000/api/reviews/:id
-reviewRouter.post('/', createReview); //http://localhost:3000/api/reviews
+reviewRouter.post('/:restaurantID/reviews', createReview); //http://localhost:3000/api/reviews
 reviewRouter.put('/:id', updateReviewById); //http://localhost:3000/api/reviews/:id
 reviewRouter.delete('/:id', deleteReviewById); //http://localhost:3000/api/reviews/:id
 

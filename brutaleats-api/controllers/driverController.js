@@ -105,7 +105,7 @@ export const assignOrderToDriver = async (req, res) => {
     driver.orders.push(req.body.orderId);
     await driver.save();
     res.status(200).json({ driver });
-  } catch (err) {
-    sendDbError(res, err, 'Error assigning order to driver');
+  } catch (error) {
+    sendDbError(res, 'Error assigning order to driver');
   }
 };

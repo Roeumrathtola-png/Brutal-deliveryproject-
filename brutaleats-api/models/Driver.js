@@ -17,6 +17,11 @@ const driverSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  // Set to false when the driver is given an order (PATCH /api/orders/:id/driver)
+  isAvailable: {
+    type: Boolean,
+    default: true,
+  },
 });
 
 driverSchema.plugin(mongoosePaginate);

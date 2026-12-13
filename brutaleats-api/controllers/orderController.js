@@ -3,6 +3,7 @@
 import { Order } from '../models/Order.js';
 import { Restaurant } from '../models/Restaurant.js';
 import { MenuItem } from '../models/MenuItem.js';
+import { Driver } from '../models/Driver.js';
 import {
   sendError,
   sendDbError,
@@ -194,5 +195,67 @@ export const deleteOrderById = async (req, res) => {
     res.status(200).json({ message: 'Order deleted successfully' });
   } catch (error) {
     sendDbError(res, error, 'Error deleting order');
+  }
+};
+
+// Only orders in these statuses can be given a driver
+const ASSIGNABLE_STATUSES = ['pending', 'preparing'];
+
+// Controller function to give an order to a driver (PATCH /api/orders/:id/driver)
+// This endpoint's contract uses { success, data } and { success: false, error }
+export const assignDriverToOrder = async (req, res) => {
+  const fail = (status, error) =>
+    res.status(status).json({ success: false, error });
+
+  if (!isValidId(req.params.id)) return fail(400, 'Invalid ID');
+  if (findEmptyFields(req.body, ['driver']).length > 0) {
+    return fail(400, 'Driver is required');
+  }
+  const driverId = req.body.driver;
+  if (!isValidId(driverId)) return fail(400, 'Invalid ID');
+
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) return fail(404, NOT_FOUND_MESSAGE);
+
+    // An order gets one driver only, and it cannot be changed later
+    if (order.driver) return fail(400, 'This order already has a driver.');
+    if (!ASSIGNABLE_STATUSES.includes(order.status)) {
+      return fail(400, 'Order must be pending or preparing');
+    }
+
+    const driver = await Driver.findById(driverId);
+    if (!driver) return fail(404, 'Driver not found');
+    if (!driver.isAvailable) return fail(400, 'Driver is not available');
+
+    // Claim the driver in one atomic update, so two orders cannot take the same driver.
+    // Drivers saved before isAvailable existed have no value, so "not false" counts as available.
+    const claimedDriver = await Driver.findOneAndUpdate(
+      { _id: driverId, isAvailable: { $ne: false } },
+      { isAvailable: false },
+    );
+    if (!claimedDriver) return fail(400, 'Driver is not available');
+
+    // Set the driver on the order only if it still has none and is still assignable
+    const updatedOrder = await Order.findOneAndUpdate(
+      {
+        _id: order._id,
+        driver: { $exists: false },
+        status: { $in: ASSIGNABLE_STATUSES },
+      },
+      { driver: driverId },
+      { returnDocument: 'after' },
+    );
+    if (!updatedOrder) {
+      // The order changed under us, so release the driver we claimed
+      await Driver.updateOne({ _id: driverId }, { isAvailable: true });
+      return fail(400, 'Order can no longer be given a driver');
+    }
+
+    await updatedOrder.populate('driver', 'name phone');
+    res.status(200).json({ success: true, data: updatedOrder });
+  } catch (error) {
+    if (error.name === 'CastError') return fail(400, 'Invalid ID');
+    fail(500, 'Error assigning driver to order');
   }
 };
